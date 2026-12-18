@@ -1,0 +1,6 @@
+// En el enum StageId, agregar ANTES de StageId_Max:
+
+	StageId_Cr7,
+
+// Y en stage.c (o donde se incluyen los stages):
+#include "stages/cr7.h"
