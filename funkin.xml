@@ -35,22 +35,22 @@
 			<dir name="week1">
 				<file name="back.arc" type="data" source="iso/stages/week1/back.arc"/>
 
-				<file name="1.1e.cht" type="data" source="iso/songs/bopeebo/bopeebo-easy.cht"/>
-				<file name="1.1n.cht" type="data" source="iso/songs/bopeebo/bopeebo.cht"/>
-				<file name="1.1h.cht" type="data" source="iso/songs/bopeebo/bopeebo-hard.cht"/>
+				<file name="11e.cht" type="data" source="iso/songs/bopeebo/bopeebo-easy.cht"/>
+				<file name="11n.cht" type="data" source="iso/songs/bopeebo/bopeebo.cht"/>
+				<file name="11h.cht" type="data" source="iso/songs/bopeebo/bopeebo-hard.cht"/>
 
-				<file name="1.2e.cht" type="data" source="iso/songs/fresh/fresh-easy.cht"/>
-				<file name="1.2n.cht" type="data" source="iso/songs/fresh/fresh.cht"/>
-				<file name="1.2h.cht" type="data" source="iso/songs/fresh/fresh-hard.cht"/>
-				<file name="1.2event.cht" type="data" source="iso/songs/fresh/events.cht"/>
+				<file name="12e.cht" type="data" source="iso/songs/fresh/fresh-easy.cht"/>
+				<file name="12n.cht" type="data" source="iso/songs/fresh/fresh.cht"/>
+				<file name="12h.cht" type="data" source="iso/songs/fresh/fresh-hard.cht"/>
+				<file name="12evt.cht" type="data" source="iso/songs/fresh/events.cht"/>
 
-				<file name="1.3e.cht" type="data" source="iso/songs/dadbattle/dadbattle-easy.cht"/>
-				<file name="1.3n.cht" type="data" source="iso/songs/dadbattle/dadbattle.cht"/>
-				<file name="1.3h.cht" type="data" source="iso/songs/dadbattle/dadbattle-hard.cht"/>
+				<file name="13e.cht" type="data" source="iso/songs/dadbattle/dadbattle-easy.cht"/>
+				<file name="13n.cht" type="data" source="iso/songs/dadbattle/dadbattle.cht"/>
+				<file name="13h.cht" type="data" source="iso/songs/dadbattle/dadbattle-hard.cht"/>
 
-				<file name="1.4e.cht" type="data" source="iso/songs/tutorial/tutorial-easy.cht"/>
-				<file name="1.4n.cht" type="data" source="iso/songs/tutorial/tutorial.cht"/>
-				<file name="1.4h.cht" type="data" source="iso/songs/tutorial/tutorial-hard.cht"/>
+				<file name="14e.cht" type="data" source="iso/songs/tutorial/tutorial-easy.cht"/>
+				<file name="14n.cht" type="data" source="iso/songs/tutorial/tutorial.cht"/>
+				<file name="14h.cht" type="data" source="iso/songs/tutorial/tutorial-hard.cht"/>
 			</dir>
 
 			<dir name="char">

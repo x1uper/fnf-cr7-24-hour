@@ -1035,8 +1035,8 @@ static void Stage_LoadChart(void)
 	char event_path[64];
 
 	//Use standard path convention
-	sprintf(chart_path, "\\WEEK%d\\%d.%d%c.CHT;1", stage.stage_def->week, stage.stage_def->week, stage.stage_def->week_song, "ENH"[stage.stage_diff]);
-	sprintf(event_path, "\\WEEK%d\\%d.%dEVENT.CHT;1", stage.stage_def->week, stage.stage_def->week, stage.stage_def->week_song);
+	sprintf(chart_path, "\\WEEK%d\\%d%d%c.CHT;1", stage.stage_def->week, stage.stage_def->week, stage.stage_def->week_song, "ENH"[stage.stage_diff]);
+	sprintf(event_path, "\\WEEK%d\\%d%dEVT.CHT;1", stage.stage_def->week, stage.stage_def->week, stage.stage_def->week_song);
 
 	//Load charts
 	stage.chart.data = IO_Read(chart_path);
