@@ -1,0 +1,58 @@
+name: Build PSXFunkin (CR7)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mipsel-linux-gnu g++-mipsel-linux-gnu \
+            binutils-mipsel-linux-gnu cmake g++ make unzip curl python3
+
+      - name: Download PsyQ
+        run: |
+          mkdir -p mips/psyq /tmp/psyq
+          curl -fL --retry 3 -o /tmp/psyq.zip \
+            http://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip
+          unzip -q /tmp/psyq.zip -d /tmp/psyq
+          # Works whether the zip has a top-level folder or not
+          HDR=$(find /tmp/psyq -name libgpu.h | head -n1)
+          ROOT=$(dirname "$(dirname "$HDR")")
+          cp -r "$ROOT"/* mips/psyq/
+          ls mips/psyq mips/psyq/include | head -20
+
+      - name: Build mkpsxiso
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/CookiePLMonster/mkpsxiso /tmp/mkpsxiso
+          cmake -S /tmp/mkpsxiso -B /tmp/mkpsxiso/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/mkpsxiso/build --config Release -j"$(nproc)"
+          sudo cmake --install /tmp/mkpsxiso/build
+
+      - name: Convert assets
+        run: |
+          make -f Makefile.tools
+          make -f Makefile.assets
+
+      - name: Compile
+        run: make -j"$(nproc)"
+
+      - name: Build disc image
+        run: |
+          # No PSX license file in the repo: drop the reference so mkpsxiso doesn't fail
+          if [ ! -f licensea.dat ]; then sed -i '/licensea.dat/d' funkin.xml; fi
+          mkpsxiso -y funkin.xml
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PSXFunkin-CR7
+          path: |
+            funkin.bin
+            funkin.cue
