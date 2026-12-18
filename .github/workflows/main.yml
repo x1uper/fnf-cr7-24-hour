@@ -1,0 +1,35 @@
+        run: |
+          mkdir -p mips/psyq
+          wget -q https://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip -O /tmp/psyq.zip
+          unzip -q /tmp/psyq.zip -d /tmp/psyq
+          cp -a /tmp/psyq/. mips/psyq/
+
+      - name: Compilar mkpsxiso
+        run: |
+          git clone --depth 1 https://github.com/Lameguy64/mkpsxiso.git /tmp/mkpsxiso
+          cmake -S /tmp/mkpsxiso -B /tmp/mkpsxiso/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/mkpsxiso/build --config Release -j2
+          sudo find /tmp/mkpsxiso/build -type f -name mkpsxiso -exec install -m 755 {} /usr/local/bin/mkpsxiso \;
+          mkpsxiso --help
+
+      - name: Preparar configuración del disco
+        run: |
+          # El archivo de licencia no suele estar incluido en el repositorio.
+          # mkpsxiso permite construir el disco sin esa referencia.
+          sed -i '/<license file="licensea.dat"\/>/d' funkin.xml
+
+      - name: Compilar juego y crear BIN-CUE
+        run: |
+          make -f Makefile.every -j2
+          test -s funkin.bin
+          test -s funkin.cue
+
+      - name: Subir imagen de PS1
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS1-BIN-CUE
+          path: |
+            funkin.bin
+            funkin.cue
+          if-no-files-found: error
+          retention-days: 30
