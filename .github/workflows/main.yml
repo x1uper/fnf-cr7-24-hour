@@ -76,15 +76,15 @@ jobs:
         run: |
           zip -j -9 PSXFunkin-CR7.zip funkin.bin funkin.cue
           TAG="v1.0.${{ github.run_number }}"
+          printf '%s\n' \
+            'Imagen BIN/CUE de PSXFunkin (Potage) lista para emulador.' \
+            '' \
+            'Como abrirla: DuckStation o PCSX-Redux. Carga funkin.cue o el zip. Activa fast boot / skip BIOS: esta build no incluye la licencia de Sony.' \
+            '' \
+            'Jugable en este build: Tutorial, Bopeebo, Fresh y Dadbattle.' \
+            > release-notes.txt
           gh release create "$TAG" \
             --target "${{ github.sha }}" \
             --title "PSXFunkin CR7 $TAG" \
-            --notes "$(cat <<'NOTES'
-Imagen BIN/CUE de PSXFunkin (Potage) lista para emulador.
-
-Como abrirla: DuckStation o PCSX-Redux, carga funkin.cue (o el zip). Activa fast boot / skip BIOS: esta build no incluye el archivo de licencia de Sony, y sin eso varios emuladores se quedan en la pantalla de la BIOS.
-
-Jugable en este build: Tutorial, Bopeebo, Fresh y Dadbattle.
-NOTES
-)" \
+            --notes-file release-notes.txt \
             funkin.bin funkin.cue PSXFunkin-CR7.zip
