@@ -1,6 +1,0 @@
-// En xa_tracks[]:
-	//WEEK5A.XA (CR7)
-	{XA_Week5A, XA_LENGTH(8890)}, //XA_Cr7
-
-// En xa_paths[] (antes del NULL):
-	"\\SONGS\\WEEK5A.MUS;1", //XA_Week5A
