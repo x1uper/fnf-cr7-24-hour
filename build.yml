@@ -1,0 +1,72 @@
+name: Build PSXFunkin PS1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            git \
+            wget \
+            unzip \
+            ffmpeg \
+            libtinyxml2-dev \
+            libavcodec-dev \
+            libavformat-dev \
+            libavutil-dev \
+            libswresample-dev \
+            libswscale-dev \
+            gcc-mipsel-linux-gnu \
+            g++-mipsel-linux-gnu \
+            binutils-mipsel-linux-gnu
+
+      - name: Install PsyQ libraries
+        run: |
+          mkdir -p mips/psyq
+          wget -O psyq.zip \
+            http://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip
+          unzip -q psyq.zip -d mips/psyq
+
+      - name: Build mkpsxiso
+        run: |
+          git clone https://github.com/Lameguy64/mkpsxiso.git
+          cmake -S mkpsxiso -B mkpsxiso/build \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build mkpsxiso/build --config Release -j2
+          sudo find mkpsxiso/build -type f \
+            -name mkpsxiso -executable \
+            -exec install -m 755 {} /usr/local/bin/mkpsxiso \;
+
+      - name: Prepare ISO
+        run: |
+          sed -i '/license file="licensea.dat"/d' funkin.xml
+
+      - name: Compile game
+        run: |
+          make -f Makefile.every -j2
+
+      - name: Upload PS1 files
+        uses: actions/upload-artifact@v4
+        with:
+          name: FNF-CR7-PS1
+          path: |
+            funkin.bin
+            funkin.cue
+            funkin.ps-exe
+            funkin.elf
+            funkin.map
+          if-no-files-found: error
+          retention-days: 30
