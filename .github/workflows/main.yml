@@ -2,8 +2,12 @@ name: Build PSXFunkin (CR7)
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -15,26 +19,32 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-mipsel-linux-gnu g++-mipsel-linux-gnu \
-            binutils-mipsel-linux-gnu cmake g++ make unzip curl python3
+            binutils-mipsel-linux-gnu cmake g++ make unzip curl python3 zip \
+            pkg-config libavcodec-dev libavformat-dev libavutil-dev \
+            libswresample-dev libswscale-dev
 
       - name: Download PsyQ
         run: |
           mkdir -p mips/psyq /tmp/psyq
           curl -fL --retry 3 -o /tmp/psyq.zip \
-            http://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip
+            http://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip \
+          || curl -fL --retry 3 -o /tmp/psyq.zip \
+            https://psx.arthus.net/sdk/Psy-Q/psyq-4_7-converted-light.zip
           unzip -q /tmp/psyq.zip -d /tmp/psyq
-          # Works whether the zip has a top-level folder or not
           HDR=$(find /tmp/psyq -name libgpu.h | head -n1)
+          test -n "$HDR"
           ROOT=$(dirname "$(dirname "$HDR")")
-          cp -r "$ROOT"/* mips/psyq/
-          ls mips/psyq mips/psyq/include | head -20
+          cp -a "$ROOT"/. mips/psyq/
+          test -f mips/psyq/include/libgpu.h
+          ls mips/psyq/lib | head
 
       - name: Build mkpsxiso
         run: |
-          git clone --depth 1 --recurse-submodules https://github.com/CookiePLMonster/mkpsxiso /tmp/mkpsxiso
+          git clone --depth 1 --recurse-submodules https://github.com/Lameguy64/mkpsxiso.git /tmp/mkpsxiso
           cmake -S /tmp/mkpsxiso -B /tmp/mkpsxiso/build -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/mkpsxiso/build --config Release -j"$(nproc)"
-          sudo cmake --install /tmp/mkpsxiso/build
+          sudo find /tmp/mkpsxiso/build -type f -name mkpsxiso -exec install -m 755 {} /usr/local/bin/mkpsxiso \;
+          mkpsxiso -h | head -5
 
       - name: Convert assets
         run: |
@@ -46,9 +56,11 @@ jobs:
 
       - name: Build disc image
         run: |
-          # No PSX license file in the repo: drop the reference so mkpsxiso doesn't fail
           if [ ! -f licensea.dat ]; then sed -i '/licensea.dat/d' funkin.xml; fi
           mkpsxiso -y funkin.xml
+          test -s funkin.bin
+          test -s funkin.cue
+          ls -lh funkin.bin funkin.cue
 
       - uses: actions/upload-artifact@v4
         with:
@@ -56,3 +68,23 @@ jobs:
           path: |
             funkin.bin
             funkin.cue
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -j -9 PSXFunkin-CR7.zip funkin.bin funkin.cue
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" \
+            --target "${{ github.sha }}" \
+            --title "PSXFunkin CR7 $TAG" \
+            --notes "$(cat <<'NOTES'
+Imagen BIN/CUE de PSXFunkin (Potage) lista para emulador.
+
+Como abrirla: DuckStation o PCSX-Redux, carga funkin.cue (o el zip). Activa fast boot / skip BIOS: esta build no incluye el archivo de licencia de Sony, y sin eso varios emuladores se quedan en la pantalla de la BIOS.
+
+Jugable en este build: Tutorial, Bopeebo, Fresh y Dadbattle.
+NOTES
+)" \
+            funkin.bin funkin.cue PSXFunkin-CR7.zip
